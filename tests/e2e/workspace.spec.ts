@@ -88,21 +88,21 @@ test("STAR stories link to multiple questions and survive reload", async ({page}
   await dialog.getByLabel("Action", {exact: true}).fill("I paired with another team and isolated the race.");
   await dialog.getByLabel("Result", {exact: true}).fill("We shipped and reduced test retries.");
   await dialog.getByRole("button", {name: "Earn Trust", exact: true}).click();
-  await dialog.getByRole("checkbox", {name: "Describe a time you worked with another team or stakeholder to reach a shared outcome."}).check();
-  await dialog.getByRole("checkbox", {name: "Tell me about a time you took on a problem that was outside your assigned responsibilities."}).check();
+  await dialog.getByRole("checkbox", {name: "Earn Trust"}).check();
+  await dialog.getByRole("checkbox", {name: "Ownership"}).check();
   await dialog.getByRole("button", {name: "Save story"}).click();
   await expect(page.getByRole("heading", {name: "Unblocking the release"})).toBeVisible();
   await expect(page.getByText(/2 linked/)).toBeVisible();
   await page.reload();
-  await page.getByRole("tab", {name: /Practice questions/}).click();
+  await page.getByRole("tab", {name: /Leadership Principles/}).click();
   await expect(page.getByRole("button", {name: "Unblocking the release"})).toHaveCount(2);
 });
 test("Behavioral AI practice saves ordered transcripts and feedback", async ({page}) => {
-  await page.goto(mountedPath("/interviews?type=behavioral&question=trust-cross-team&timed=false"));
-  await expect(page.getByLabel("Opening question")).toHaveValue("trust-cross-team");
+  await page.goto(mountedPath("/interviews?type=behavioral&question=earn-trust&timed=false"));
+  await expect(page.getByLabel("Leadership Principle", {exact: true})).toHaveValue("earn-trust");
   await page.getByRole("button", {name: "Enter practice room"}).click();
   await expect(page).toHaveURL(/\/interviews\/[a-f0-9-]+/);
-  await expect(page.getByRole("log")).toContainText("worked with another team or stakeholder");
+  await expect(page.getByRole("log")).toContainText(/another team or stakeholder|commitment you later realized|deliver bad news|received critical feedback/);
   await page.getByLabel("Your response", {exact: true}).fill("I paired with a teammate to fix an integration issue.");
   await page.getByRole("button", {name: "Send response"}).click();
   await expect(page.getByRole("log")).toContainText("specific responsibility");

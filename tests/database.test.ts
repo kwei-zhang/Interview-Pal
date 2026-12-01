@@ -39,7 +39,7 @@ test("Owner can save data; another account cannot read, update, or insert it", a
   await signIn(owner);
   await db.query("insert into public.profiles(user_id,data) values($1,$2)", [owner, JSON.stringify({displayName: "Owner"})]);
   await db.query("insert into public.code_drafts(user_id,problem_id,language,data) values($1,'two-sum','python',$2)", [owner, JSON.stringify({code: "private draft"})]);
-  await db.query("select public.save_story($1,$2,ARRAY['trust-cross-team']::text[],$3)", [storyId, JSON.stringify({title: "Private story"}), "2026-10-10T12:00:00Z"]);
+  await db.query("select public.save_story($1,$2,ARRAY['earn-trust']::text[],$3)", [storyId, JSON.stringify({title: "Private story"}), "2026-10-10T12:00:00Z"]);
   await signIn(other);
   for (const table of ["profiles", "stories", "code_drafts", "story_question_links"]) assert.equal((await db.query(`select * from public.${table}`)).rows.length, 0);
   assert.equal((await db.query("update public.profiles set data='{}' where user_id=$1 returning *", [owner])).rows.length, 0);
@@ -50,7 +50,7 @@ test("Owner can save data; another account cannot read, update, or insert it", a
   const workspace = await loadWorkspace(db, owner);
   assert.equal(workspace.profile.displayName, "Owner");
   assert.equal(workspace.stories[0].title, "Private story");
-  assert.deepEqual(workspace.stories[0].questionIds, ["trust-cross-team"]);
+  assert.deepEqual(workspace.stories[0].questionIds, ["earn-trust"]);
   await signIn(other);
   // Even an explicitly supplied other account UUID cannot bypass the aggregated read's RLS.
   const blocked = await loadWorkspace(db, owner);

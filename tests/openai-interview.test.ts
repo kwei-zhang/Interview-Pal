@@ -78,7 +78,7 @@ test("Test context distinguishes saved attempts from a subsequently edited draft
   assert.equal(JSON.parse(codeContext({...input, code: "old draft", language: "typescript"}).testSummary!).matchesCurrentDraft, false);
 });
 test("Behavioral agent context contains the selected question without preparation notes", () => {
-  const current = {...session(), type: "behavioral" as const, questionId: "trust-cross-team", scratchpad: "Private preparation: never-send-this-story-to-the-interviewer"};
+  const current = {...session(), type: "behavioral" as const, questionId: "earn-trust", scratchpad: "Private preparation: never-send-this-story-to-the-interviewer"};
   const instructions = interviewerInstructions({action: "reply", session: sessionSchema.parse(agentSession(current)), context: {code: "unrelated private code", testSummary: "unrelated execution results"}});
   assert.match(instructions, /worked with another team or stakeholder/);
   assert.ok(!instructions.includes(current.scratchpad)); assert.ok(!instructions.includes("100,000"));
@@ -89,7 +89,7 @@ test("Behavioral agent context contains the selected question without preparatio
 for (const type of ["coding", "behavioral", "system-design"] as const) {
   for (const action of ["reply", "voice", "feedback"] as const) {
     test(`${type} ${action} sends only its own interview prompt to the provider`, async () => {
-      const current = {...session(), type, questionId: type === "coding" ? "contains-duplicate" : type === "behavioral" ? "trust-cross-team" : systemDesignTopics[0].id};
+      const current = {...session(), type, questionId: type === "coding" ? "contains-duplicate" : type === "behavioral" ? "earn-trust" : systemDesignTopics[0].id};
       await callInterviewer({action, session: sessionSchema.parse(agentSession(current)), ...(action === "voice" ? {sdp: "v=0\r\no=test-offer"} : {})}, config, async (_url, init) => {
         const body = action === "voice" ? JSON.parse(String((init!.body as FormData).get("session"))) : JSON.parse(String(init!.body));
         if (type === "coding") {
@@ -103,7 +103,7 @@ for (const type of ["coding", "behavioral", "system-design"] as const) {
         } else {
           assert.ok(body.instructions.includes(systemDesignTopics[0].prompt));
           assert.equal(body.tools, undefined);
-          assert.doesNotMatch(body.instructions, /verify_code|trust-cross-team|Contains Duplicate/);
+          assert.doesNotMatch(body.instructions, /verify_code|earn-trust|Contains Duplicate/);
         }
         if (action === "voice") {
           assert.match(body.instructions, /Speak first/);
@@ -124,7 +124,7 @@ for (const type of ["coding", "behavioral", "system-design"] as const) {
 }
 
 test("Resumed behavioral voice uses its own resume instructions and saved conversation", async () => {
-  const current = {...session(), type: "behavioral" as const, questionId: "trust-cross-team"};
+  const current = {...session(), type: "behavioral" as const, questionId: "earn-trust"};
   current.transcript.push({id: crypto.randomUUID(), role: "candidate", text: "I coordinated the release.", timestamp: current.startedAt});
   await callInterviewer({action: "voice", session: sessionSchema.parse(agentSession(current)), sdp: "v=0\r\no=test-offer"}, config, async (_url, init) => {
     const body = JSON.parse(String((init!.body as FormData).get("session")));

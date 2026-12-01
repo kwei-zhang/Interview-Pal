@@ -99,7 +99,7 @@ test("Save failure prevents provider calls and truncated or behavioral input can
  await assert.rejects(verifyCode({sessionId: crypto.randomUUID(), problemId: "lru-cache", code: "pass", language: "python"}, config, async () => {requests++; return Response.json({});}, async () => {throw new Error("save failed");}), /save failed/);
  assert.equal(requests, 0);
  await assert.rejects(callInterviewer({action: "verify", session: session(), context: {code: "partial", codeTruncated: true}}, config), /too long/);
- assert.equal(agentRequestSchema.safeParse({action: "verify", session: {...session(), type: "behavioral", questionId: "trust-cross-team"}, context: {code: "pass"}}).success, false);
+ assert.equal(agentRequestSchema.safeParse({action: "verify", session: {...session(), type: "behavioral", questionId: "earn-trust"}, context: {code: "pass"}}).success, false);
 });
 test("Typed and voice interviews expose judging for previously uncheckable problems", async () => {
  let round = 0;

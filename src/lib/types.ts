@@ -39,7 +39,8 @@ export interface CodeDraft {problemId: string; language: Language; code: string;
 export const competencies = ["Customer Obsession", "Ownership", "Invent and Simplify", "Learn and Be Curious", "Earn Trust", "Dive Deep", "Have Backbone", "Deliver Results"] as const;
 export const isCompetency = (value: unknown): value is Competency => (competencies as readonly unknown[]).includes(value);
 export type Competency = typeof competencies[number];
-export interface BehavioralQuestion {id: string; question: string; competency: Competency; followUp: string}
+/** A Leadership Principle to practice. Sample questions are shared only with the AI interviewer. */
+export interface BehavioralQuestion {id: string; question: string; competency: Competency; description: string; sampleQuestions: string[]}
 export interface Story {
   id: string; title: string; situation: string; task: string; action: string;
   result: string; reflection: string; tags: Competency[]; questionIds: string[]; updatedAt: string;

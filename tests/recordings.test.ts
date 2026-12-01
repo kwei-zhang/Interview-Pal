@@ -67,7 +67,7 @@ test("Cloud recording metadata is owned, idempotent, and must be removed before 
   try {
     await setupNeon(db);await asNeonUser(db,adminId);
     const now=new Date().toISOString();
-    const session:InterviewSession={id:crypto.randomUUID(),type:"behavioral",questionId:"trust-cross-team",roleId:"software-engineer",durationMinutes:30,timed:false,language:"python",status:"active",startedAt:now,lastActiveAt:now,elapsedSeconds:0,scratchpad:"",transcript:[],adapter:"agent"};
+    const session:InterviewSession={id:crypto.randomUUID(),type:"behavioral",questionId:"earn-trust",roleId:"software-engineer",durationMinutes:30,timed:false,language:"python",status:"active",startedAt:now,lastActiveAt:now,elapsedSeconds:0,scratchpad:"",transcript:[],adapter:"agent"};
     await saveMutation(db,adminId,{kind:"session",value:session});
     const value={id:crypto.randomUUID(),mimeType:"audio/webm" as const,sizeBytes:1024,durationMs:1000};
     const row=await prepareRecording(db,adminId,session.id,value);

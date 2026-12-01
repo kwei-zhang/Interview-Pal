@@ -1,5 +1,5 @@
 import { problems, problemById } from "../data/catalog";
-import { behavioralQuestions, questionById } from "../data/behavioral";
+import { behavioralOpeningQuestion, behavioralQuestions, questionById } from "../data/behavioral";
 import { systemDesignTopics, systemDesignTopicById } from "../data/system-design";
 import type { InterviewType, Feedback, InterviewSession, ProjectInterviewSnapshot } from "../types";
 
@@ -35,7 +35,7 @@ export function interviewSessionTitle(session: InterviewSession): string {
 export function interviewOpening(session: InterviewSession): string {
   switch (session.type) {
     case "coding": return `Let's work on ${interviewSessionTitle(session)}.`;
-    case "behavioral": return interviewSessionTitle(session);
+    case "behavioral": return behavioralOpeningQuestion(session.questionId, session.id) || interviewSessionTitle(session);
     case "project": return projectOpening(session.project);
     case "system-design": return systemDesignTopicById(session.questionId)!.prompt;
   }

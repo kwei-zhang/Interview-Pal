@@ -12,7 +12,7 @@ test("Private cloud recordings persist across reload, enforce ownership, downloa
   test.skip(!process.env.RECORDINGS_S3_ENDPOINT,"Run with configured recording storage to verify cloud uploads.");
   await login(page);
   const now=new Date().toISOString(),sessionId=crypto.randomUUID(),recordingId=crypto.randomUUID();
-  const session={id:sessionId,type:"behavioral",roleId:"software-engineer",questionId:"trust-cross-team",durationMinutes:30,timed:false,language:"python",status:"completed",startedAt:now,lastActiveAt:now,endedAt:now,elapsedSeconds:1,scratchpad:"",transcript:[],adapter:"agent"};
+  const session={id:sessionId,type:"behavioral",roleId:"software-engineer",questionId:"earn-trust",durationMinutes:30,timed:false,language:"python",status:"completed",startedAt:now,lastActiveAt:now,endedAt:now,elapsedSeconds:1,scratchpad:"",transcript:[],adapter:"agent"};
   const saved=await page.request.patch(path("/api/workspace"),{headers,data:{userId:adminId,mutation:{kind:"session",value:session}}});expect(saved.status()).toBe(200);
   const route=path(`/api/interviews/${sessionId}/recordings`);
   const bytes="Synthetic recording verification";
