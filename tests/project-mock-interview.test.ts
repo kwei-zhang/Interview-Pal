@@ -27,7 +27,7 @@ test("Project interviews require bounded material and cannot be mixed with anoth
     {...current, project: {...current.project!, bullets: ["x".repeat(4001)]}},
     {...current, project: {...current.project!, bullets: Array(6).fill("x".repeat(4000))}},
     {...current, type: "coding", questionId: "two-sum"},
-    {...current, type: "behavioral", questionId: "team-collaboration"},
+    {...current, type: "behavioral", questionId: "trust-cross-team"},
   ]) assert.equal(sessionSchema.safeParse(invalid).success, false);
   assert.equal(agentRequestSchema.safeParse({action: "verify", session: current, context: {code: "print(1)"}}).success, false);
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { behavioralQuestions } from "./data/behavioral";
+import { isKnownBehavioralQuestion } from "./data/behavioral";
 import { problemById } from "./data/catalog";
 import { systemDesignTopicById } from "./data/system-design";
 import { competencies, interviewTypes, languages } from "./types";
@@ -22,7 +22,7 @@ export const resumeBulletSchema = z.object({
 export const storySchema = z.object({
   id: uuid, title: z.string().min(1).max(200), situation: notes, task: notes, action: notes,
   result: notes, reflection: notes, tags: z.array(z.enum(competencies)).max(8),
-  questionIds: z.array(z.string().refine(id => behavioralQuestions.some(q => q.id === id))).max(20), updatedAt: timestamp,
+  questionIds: z.array(z.string().refine(isKnownBehavioralQuestion)).max(20), updatedAt: timestamp,
 }).strict();
 const transcriptSchema = z.object({id: uuid, role: z.enum(["interviewer", "candidate"]), text: z.string().min(1).max(10000), timestamp}).strict();
 export const feedbackSchema = z.object({
@@ -44,7 +44,7 @@ export const sessionSchema = z.object({
   if (s.project) return false;
   switch (s.type) {
     case "coding": return Boolean(problemById(s.questionId));
-    case "behavioral": return behavioralQuestions.some(q => q.id === s.questionId);
+    case "behavioral": return isKnownBehavioralQuestion(s.questionId);
     case "system-design": return Boolean(systemDesignTopicById(s.questionId));
   }
 }, {message: "Choose an available interview question, system design topic, or saved project."});

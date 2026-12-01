@@ -35,7 +35,9 @@ export interface ProblemProgress {
   updatedAt: string;
 }
 export interface CodeDraft {problemId: string; language: Language; code: string; updatedAt: string}
-export const competencies = ["Teamwork", "Ownership", "Conflict", "Leadership", "Learning", "Communication", "Ambiguity", "Impact"] as const;
+// The eight Amazon Leadership Principles most often asked in behavioral rounds.
+export const competencies = ["Customer Obsession", "Ownership", "Invent and Simplify", "Learn and Be Curious", "Earn Trust", "Dive Deep", "Have Backbone", "Deliver Results"] as const;
+export const isCompetency = (value: unknown): value is Competency => (competencies as readonly unknown[]).includes(value);
 export type Competency = typeof competencies[number];
 export interface BehavioralQuestion {id: string; question: string; competency: Competency; followUp: string}
 export interface Story {

@@ -1,6 +1,6 @@
 import type { Database } from "./database";
 import { databaseFunction } from "./database";
-import { emptyWorkspace, draftKey, type WorkspaceData, type WorkspaceMutation, type InterviewSession, type Story,
+import { emptyWorkspace, draftKey, isCompetency, type WorkspaceData, type WorkspaceMutation, type InterviewSession, type Story,
   type Profile, type ProblemProgress, type CodeDraft, type TranscriptEvent, type Feedback, type Attempt, type ResumeBullet } from "../types";
 
 export async function loadWorkspace(db: Database, userId: string): Promise<WorkspaceData> {
@@ -27,7 +27,7 @@ export async function loadWorkspace(db: Database, userId: string): Promise<Works
     profile: data.profiles[0]?.data || emptyWorkspace().profile,
     progress: Object.fromEntries(data.progress.map(row => [row.data.problemId, row.data])),
     drafts: Object.fromEntries(data.drafts.map(row => [draftKey(row.data.problemId, row.data.language), row.data])),
-    stories: data.stories.map(row => ({...row.data, questionIds: data.links.filter(link => link.story_id === row.id).map(link => link.question_id)})),
+    stories: data.stories.map(row => ({...row.data, tags: (row.data.tags || []).filter(isCompetency), questionIds: data.links.filter(link => link.story_id === row.id).map(link => link.question_id)})),
     resumeBullets: data.resume_bullets.map(row => row.data),
     sessions: data.sessions.map(row => ({...row.data, transcript: data.events.filter(event => event.session_id === row.id).map(event => event.data), feedback: data.feedback.find(f => f.session_id === row.id)?.data})),
     attempts: data.attempts.map(row => {const {testCases: _testCases, ...attempt} = row.data; return {...attempt, sessionId: row.session_id || undefined};}),

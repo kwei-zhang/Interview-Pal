@@ -5,7 +5,8 @@ import { interviewQuestion } from "../src/lib/problems/interview-questions";
 import { sessionSchema } from "../src/lib/validation";
 import { interviewerInstructions } from "../src/lib/server/openai-interviewer";
 import { definitions } from "../src/lib/problems/definitions";
-import { behavioralQuestions } from "../src/lib/data/behavioral";
+import { archivedBehavioralQuestions, behavioralQuestions, isKnownBehavioralQuestion, questionById } from "../src/lib/data/behavioral";
+import { competencies } from "../src/lib/types";
 import { interviewModules } from "../src/lib/interview/modules";
 test("Verified LeetCode Top Interview 150 has the official order, topics, and difficulty distribution", () => {
   assert.equal(problems.length, 150); assert.equal(new Set(problems.map(p => p.id)).size, 150);
@@ -30,11 +31,19 @@ test("The original briefs keep public examples without fixed tests", () => {
   for (const d of Object.values(definitions)) {assert.equal(d.examples.length, 2); assert.equal("tests" in d, false);}
 });
 test("Behavioral questions and module capabilities are independent of coding", () => {
-  assert.equal(behavioralQuestions.length, 20);
-  assert.equal(new Set(behavioralQuestions.map(q => q.id)).size, 20);
+  assert.equal(behavioralQuestions.length, 16);
+  assert.equal(new Set([...behavioralQuestions, ...archivedBehavioralQuestions].map(q => q.id)).size, 36);
+  for (const competency of competencies) assert.equal(behavioralQuestions.filter(q => q.competency === competency).length, 2, competency);
   assert.ok(interviewModules.coding.capabilities.includes("code"));
   assert.ok(!interviewModules.behavioral.capabilities.includes("code"));
-  assert.equal(interviewModules.behavioral.questions.length, 20);
+  assert.equal(interviewModules.behavioral.questions.length, 16);
+});
+test("Retired behavioral questions still resolve for earlier sessions and story links", () => {
+  assert.equal(archivedBehavioralQuestions.length, 20);
+  assert.equal(questionById("team-collaboration")?.question, "Tell me about a project where collaboration made the difference.");
+  assert.ok(isKnownBehavioralQuestion("ownership-initiative"));
+  assert.ok(!interviewModules.behavioral.questions.some(q => q.id === "team-collaboration"));
+  assert.ok(!isKnownBehavioralQuestion("not-a-question"));
 });
 
 

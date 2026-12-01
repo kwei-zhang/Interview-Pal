@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { archivedProblems, codingCollection, problems } from "../src/lib/data/catalog";
 import { definitions } from "../src/lib/problems/definitions";
 import { interviewTypes } from "../src/lib/types";
-import { behavioralQuestions } from "../src/lib/data/behavioral";
+import { archivedBehavioralQuestions, behavioralQuestions } from "../src/lib/data/behavioral";
 const sql = (v: unknown) => `'${(typeof v === "string" ? v : JSON.stringify(v)).replaceAll("'", "''")}'`;
 const catalogStatements = [
   `insert into public.role_tracks(id,name,modules) values ('software-engineer','Software engineer',${sql(interviewTypes)}) on conflict (id) do update set name=excluded.name,modules=excluded.modules;`,
@@ -14,7 +14,7 @@ const statements = [
   "-- Generated from Interview Pal's catalog and authored definitions. Run npm run seed:generate after catalog changes.",
   ...catalogStatements,
   ...Object.values(definitions).map(d => `insert into public.problem_definitions(problem_id,version,data) values (${sql(d.id)},${d.version},${sql(d)}::jsonb) on conflict (problem_id,version) do update set data=excluded.data;`),
-  ...behavioralQuestions.map(q => `insert into public.behavioral_questions(id,role_id,data) values (${sql(q.id)},'software-engineer',${sql(q)}::jsonb) on conflict (id) do update set data=excluded.data;`),
+  ...[...behavioralQuestions, ...archivedBehavioralQuestions].map(q => `insert into public.behavioral_questions(id,role_id,data) values (${sql(q.id)},'software-engineer',${sql(q)}::jsonb) on conflict (id) do update set data=excluded.data;`),
 ];
 writeFileSync("neon/seed.sql", statements.join("\n") + "\n");
-console.log(`Generated SQL for ${problems.length} active and ${archivedProblems.length} archived problems, ${Object.keys(definitions).length} original problem definitions, and ${behavioralQuestions.length} behavioral questions.`);
+console.log(`Generated SQL for ${problems.length} active and ${archivedProblems.length} archived problems, ${Object.keys(definitions).length} original problem definitions, and ${behavioralQuestions.length} active and ${archivedBehavioralQuestions.length} archived behavioral questions.`);

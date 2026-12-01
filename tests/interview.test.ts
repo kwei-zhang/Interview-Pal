@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { emptyWorkspace, applyMutation, draftKey, type InterviewSession } from "../src/lib/types";
 import { sessionSchema } from "../src/lib/validation";
 import { assertSameOrigin, readJson } from "../src/lib/server/http";
-function session(): InterviewSession {const time = new Date().toISOString(); return {id: crypto.randomUUID(), roleId: "software-engineer", type: "behavioral", questionId: "team-collaboration", durationMinutes: 30, timed: true, language: "python", status: "active", startedAt: time, lastActiveAt: time, elapsedSeconds: 0, scratchpad: "", transcript: [], adapter: "agent"};}
+function session(): InterviewSession {const time = new Date().toISOString(); return {id: crypto.randomUUID(), roleId: "software-engineer", type: "behavioral", questionId: "trust-cross-team", durationMinutes: 30, timed: true, language: "python", status: "active", startedAt: time, lastActiveAt: time, elapsedSeconds: 0, scratchpad: "", transcript: [], adapter: "agent"};}
 test("Workspace updates preserve separate drafts and detach attempts on session deletion", () => {
   let data = emptyWorkspace(); const time = new Date().toISOString();
   for (const language of ["python", "typescript"] as const) data = applyMutation(data, {kind: "draft", value: {problemId: "two-sum", language, code: `${language} draft`, updatedAt: time}});
