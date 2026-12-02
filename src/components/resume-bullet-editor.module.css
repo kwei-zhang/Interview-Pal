@@ -16,6 +16,17 @@
 .formatted ul,.formatted ol {margin:8px 0;padding-left:18px}
 .formatted ul {list-style:disc}
 .formatted ol {list-style:decimal}
+/* Nested markers cycle by depth: ● ○ ■ □, and 1. a. i. for numbered lists. */
+.formatted :is(ul,ol) ul {list-style-type:circle}
+.formatted :is(ul,ol) :is(ul,ol) ul {list-style-type:square}
+.formatted :is(ul,ol) :is(ul,ol) :is(ul,ol) ul {list-style-type:none}
+.formatted :is(ul,ol) :is(ul,ol) :is(ul,ol) ul>li {position:relative}
+.formatted :is(ul,ol) :is(ul,ol) :is(ul,ol) ul>li::before {content:"";position:absolute;left:-13px;top:.62em;width:5px;height:5px;border:1px solid currentColor;box-sizing:border-box}
+.formatted :is(ul,ol) :is(ul,ol) :is(ul,ol) :is(ul,ol) ul {list-style-type:disc}
+.formatted :is(ul,ol) :is(ul,ol) :is(ul,ol) :is(ul,ol) ul>li::before {content:none}
+.formatted :is(ul,ol) ol {list-style-type:lower-alpha}
+.formatted :is(ul,ol) :is(ul,ol) ol {list-style-type:lower-roman}
+.formatted :is(ul,ol) :is(ul,ol) :is(ul,ol) ol {list-style-type:decimal}
 .formatted li+li {margin-top:2px}
 .formatted li>ul,.formatted li>ol {margin:2px 0 0}
 .formatted li p+p {margin-top:4px}
