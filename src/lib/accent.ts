@@ -22,8 +22,8 @@ export type AccentChoice = {id: string; color?: string};
 type StoredAccent = AccentChoice & {vars: Record<string, string>};
 
 const LIGHT_SURFACE = "#ffffff";
-const DARK_SURFACE = "#20212c";
-const DARK_BACKGROUND = "#171820";
+const DARK_SURFACE = "#111114";
+const DARK_BACKGROUND = "#000000";
 const DARK_TEXT = "#16151f";
 const MIN_CONTRAST = 4.5;
 
