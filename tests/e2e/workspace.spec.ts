@@ -88,8 +88,8 @@ test("STAR stories link to multiple questions and survive reload", async ({page}
   await dialog.getByLabel("Action", {exact: true}).fill("I paired with another team and isolated the race.");
   await dialog.getByLabel("Result", {exact: true}).fill("We shipped and reduced test retries.");
   await dialog.getByRole("button", {name: "Earn Trust", exact: true}).click();
-  await dialog.getByRole("checkbox", {name: "Earn Trust"}).check();
-  await dialog.getByRole("checkbox", {name: "Ownership"}).check();
+  await dialog.getByRole("button", {name: "Ownership", exact: true}).click();
+  await expect(dialog.getByRole("button", {name: "Earn Trust", exact: true})).toHaveAttribute("aria-pressed", "true");
   await dialog.getByRole("button", {name: "Save story"}).click();
   await expect(page.getByRole("heading", {name: "Unblocking the release"})).toBeVisible();
   await expect(page.getByText(/2 linked/)).toBeVisible();
@@ -106,13 +106,42 @@ test("Behavioral AI practice saves ordered transcripts and feedback", async ({pa
   await page.getByLabel("Your response", {exact: true}).fill("I paired with a teammate to fix an integration issue.");
   await page.getByRole("button", {name: "Send response"}).click();
   await expect(page.getByRole("log")).toContainText("specific responsibility");
-  await page.getByLabel("Interview scratchpad").fill("Focus on my role and measurable outcome.");
+  await expect(page.getByLabel("Interview scratchpad")).toHaveCount(0);
+  await expect(page.getByRole("region", {name: "Your story bank"})).toContainText("no stories tagged Earn Trust");
   await page.getByRole("button", {name: "Finish session"}).click();
   await expect(page).toHaveURL(/\/history\/[a-f0-9-]+/);
   await expect(page.getByText("You explained your collaboration experience.")).toBeVisible();
   await expect(page.getByText("I paired with a teammate to fix an integration issue.", {exact: true})).toBeVisible();
-  await expect(page.getByText("Focus on my role and measurable outcome.", {exact: true})).toBeVisible();
   await page.reload(); await expect(page.getByText("I paired with a teammate to fix an integration issue.", {exact: true})).toBeVisible();
+});
+test("Behavioral practice room previews matching stories in tabs", async ({page}) => {
+  await page.goto(mountedPath("/behavioral"));
+  const addStory = async (title: string, situation: string, principle: string) => {
+    await page.getByRole("button", {name: "Add a story", exact: true}).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Story title").fill(title);
+    await dialog.getByLabel("Situation", {exact: true}).fill(situation);
+    await dialog.getByRole("button", {name: principle, exact: true}).click();
+    await dialog.getByRole("button", {name: "Save story"}).click();
+    await expect(page.getByRole("heading", {name: title})).toBeVisible();
+  };
+  await addStory("Admitting a missed deadline", "I told the team **early** that we would slip.", "Earn Trust");
+  await addStory("Rebuilding a partner relationship", "A partner team had stopped trusting our estimates.", "Earn Trust");
+  await addStory("Shipping the billing fix", "Billing failed every Friday.", "Deliver Results");
+  await page.goto(mountedPath("/interviews?type=behavioral&question=earn-trust&timed=false"));
+  await page.getByRole("button", {name: "Enter practice room"}).click();
+  await expect(page).toHaveURL(/\/interviews\/[a-f0-9-]+/);
+  const bank = page.getByRole("region", {name: "Your story bank"});
+  const tabs = bank.getByRole("tab");
+  await expect(tabs).toHaveText(["Rebuilding a partner relationship", "Admitting a missed deadline"]);
+  const panel = bank.getByRole("tabpanel");
+  await expect(panel).toContainText("A partner team had stopped trusting our estimates.");
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(panel.locator("strong", {hasText: "early"})).toBeVisible();
+  await tabs.nth(1).press("ArrowRight");
+  await expect(tabs.nth(0)).toBeFocused();
+  await expect(panel).toContainText("A partner team had stopped trusting our estimates.");
 });
 test("Interrupted coding sessions resume without duplicate openings", async ({page}) => {
   await page.goto(mountedPath("/interviews?type=coding&question=two-sum"));
