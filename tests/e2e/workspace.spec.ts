@@ -180,6 +180,47 @@ test("Mobile navigation and themes remain usable", async ({page}) => {
   const overflowing = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflowing).toBe(false);
 });
+test("Settings accent color applies app-wide, survives reload, and is set before hydration", async ({page}) => {
+  const html = page.locator("html");
+  const primary = page.locator(".button-primary").first();
+  await page.goto(mountedPath("/settings"));
+  await expect(page.getByRole("radio", {name: "Purple"})).toBeChecked();
+  await expect(html).not.toHaveAttribute("data-accent", /.*/);
+  await page.getByText("Green", {exact: true}).click();
+  await expect(page.getByRole("radio", {name: "Green"})).toBeChecked();
+  await expect(html).toHaveAttribute("data-accent", "green");
+  await expect(primary).toHaveCSS("background-color", "rgb(28, 120, 92)");
+  await expect(primary).toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.getByRole("button", {name: "Use dark theme"}).click();
+  await expect(primary).toHaveCSS("background-color", "rgb(111, 208, 174)");
+  await expect(primary).toHaveCSS("color", "rgb(22, 21, 31)");
+  await page.getByRole("button", {name: "Use light theme"}).click();
+
+  await page.getByLabel("Custom color").fill("#ffcc00");
+  await expect(page.getByRole("radio", {name: "Custom"})).toBeChecked();
+  await expect(html).toHaveAttribute("data-accent", "custom");
+  // Bright yellow is darkened for contrast against white text in the light theme.
+  await expect(primary).toHaveCSS("background-color", "rgb(128, 102, 0)");
+
+  await page.reload();
+  await expect(html).toHaveAttribute("data-accent", "custom");
+  await expect(page.getByRole("radio", {name: "Custom"})).toBeChecked();
+  await expect(page.getByLabel("Custom color")).toHaveValue("#ffcc00");
+  await expect(primary).toHaveCSS("background-color", "rgb(128, 102, 0)");
+
+  // With app JavaScript blocked, only the inline head script can apply the accent.
+  await page.route("**/_next/static/chunks/**", route => route.abort());
+  await page.goto(mountedPath("/"));
+  await expect(html).toHaveAttribute("data-accent", "custom");
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--accent-light"))).toBe("#806600");
+  await page.unroute("**/_next/static/chunks/**");
+
+  await page.goto(mountedPath("/settings"));
+  await page.getByText("Purple", {exact: true}).click();
+  await expect(html).not.toHaveAttribute("data-accent", /.*/);
+  await expect(primary).toHaveCSS("background-color", "rgb(113, 96, 206)");
+  expect(await page.evaluate(() => localStorage.getItem("interview-pal.accent"))).toBeNull();
+});
 test("Unconfigured and cross-origin API requests cannot access private data", async ({request}) => {
   const read = await request.get(mountedPath("/api/workspace")); expect(read.status()).toBe(503);
   const write = await request.patch(mountedPath("/api/workspace"), {headers: {Origin: "https://untrusted.example"}, data: {kind: "profile", value: {}}}); expect(write.status()).toBe(403);
