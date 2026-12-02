@@ -7,7 +7,6 @@
 .preview {margin-top:9px;padding:12px;background:var(--surface-soft);border-radius:8px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
 .previewLabel {display:block;color:var(--muted);font-size:9px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
 .formatted {overflow-wrap:anywhere}
-.formatted p,.formatted li {white-space:pre-wrap}
 .formatted p {margin:0}
 .formatted p+p {margin-top:8px}
 .formatted strong {font-weight:700;color:var(--text)}
@@ -18,4 +17,7 @@
 .formatted ul {list-style:disc}
 .formatted ol {list-style:decimal}
 .formatted li+li {margin-top:2px}
+.formatted li>ul,.formatted li>ol {margin:2px 0 0}
 .formatted li p+p {margin-top:4px}
+.formatted>:first-child {margin-top:0}
+.formatted>:last-child {margin-bottom:0}
