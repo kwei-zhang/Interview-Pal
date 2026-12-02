@@ -6,9 +6,16 @@
 .input {display:block;border-top-left-radius:0;border-top-right-radius:0}
 .preview {margin-top:9px;padding:12px;background:var(--surface-soft);border-radius:8px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
 .previewLabel {display:block;color:var(--muted);font-size:9px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
-.formatted {white-space:pre-wrap;overflow-wrap:anywhere}
+.formatted {overflow-wrap:anywhere}
+.formatted p,.formatted li {white-space:pre-wrap}
 .formatted p {margin:0}
 .formatted p+p {margin-top:8px}
 .formatted strong {font-weight:700;color:var(--text)}
 .formatted em {font-style:italic}
 .formatted code {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;background:var(--lavender);color:var(--purple);padding:1px 4px;border-radius:4px;box-decoration-break:clone}
+.autoGrow {resize:none;overflow:hidden}
+.formatted ul,.formatted ol {margin:8px 0;padding-left:18px}
+.formatted ul {list-style:disc}
+.formatted ol {list-style:decimal}
+.formatted li+li {margin-top:2px}
+.formatted li p+p {margin-top:4px}
