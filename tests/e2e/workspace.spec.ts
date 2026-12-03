@@ -145,6 +145,14 @@ test("Story editor auto-saves after typing and keeps edits on close", async ({pa
   await dialog.getByLabel("Story title").fill("Speeding up deploys");
   await expect(status).toHaveText("All changes saved");
   await expect(page.getByRole("heading", {name: "Speeding up deploys"})).toBeVisible();
+  // Saving happens in the background without moving the cursor.
+  const task = dialog.locator("#story-task");
+  await task.click();
+  await task.pressSequentially("I owned the pipeline.");
+  await expect(status).toHaveText("All changes saved");
+  await expect(task).toBeFocused();
+  await task.pressSequentially(" More");
+  await expect(task).toHaveValue("I owned the pipeline. More");
   // An edit still waiting for the pause is kept when the editor closes.
   await dialog.locator("#story-result").fill("Deploys now take ten minutes.");
   await dialog.getByRole("button", {name: "Close", exact: true}).click();
