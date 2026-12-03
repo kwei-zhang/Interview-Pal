@@ -3,18 +3,9 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { BookOpen, ExternalLink } from "lucide-react";
 import type { Story } from "@/lib/types";
-import { storyPrinciples } from "@/lib/story-principles";
-import { FormattedStoryText } from "./formatted-bullet";
 import { Badge } from "./ui";
+import { StoryReadout } from "./story-readout";
 import styles from "./story-bank-preview.module.css";
-
-const sections = [
-  {key: "situation", title: "Situation"},
-  {key: "task", title: "Task"},
-  {key: "action", title: "Action"},
-  {key: "result", title: "Result"},
-  {key: "reflection", title: "Reflection"},
-] as const;
 
 export function StoryBankPreview({stories, competency}: {stories: Story[]; competency?: string}) {
   const [selectedId, setSelectedId] = useState("");
@@ -39,12 +30,7 @@ export function StoryBankPreview({stories, competency}: {stories: Story[]; compe
         {stories.map((item, index) => <button key={item.id} ref={element => {tabs.current[index] = element;}} type="button" role="tab" id={`story-tab-${item.id}`} aria-controls="story-preview-panel" aria-selected={index === selectedIndex} tabIndex={index === selectedIndex ? 0 : -1} className={index === selectedIndex ? styles.active : ""} onClick={() => setSelectedId(item.id)} onKeyDown={moveFocus}>{item.title || "Untitled story"}</button>)}
       </div>
       <div className={styles.body} role="tabpanel" id="story-preview-panel" aria-labelledby={`story-tab-${story.id}`}>
-        {storyPrinciples(story).length > 0 && <div className="tag-row">{storyPrinciples(story).map(principle => <Badge key={principle.id} tone="purple">{principle.competency}</Badge>)}</div>}
-        {sections.filter(section => story[section.key].trim()).map(section => <div key={section.key} className={styles.section}>
-          <h4>{section.title}</h4>
-          <FormattedStoryText text={story[section.key]}/>
-        </div>)}
-        {!sections.some(section => story[section.key].trim()) && <p className="field-hint">This story has no STAR details yet.</p>}
+        <StoryReadout story={story}/>
       </div>
     </> : <div className={styles.empty}>
       <p>{competency ? <>You have no stories tagged <strong>{competency}</strong> or linked to this principle yet.</> : "You have no stories linked to this question yet."}</p>

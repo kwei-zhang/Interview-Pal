@@ -97,6 +97,44 @@ test("STAR stories link to multiple questions and survive reload", async ({page}
   await page.getByRole("tab", {name: /Leadership Principles/}).click();
   await expect(page.getByRole("button", {name: "Unblocking the release"})).toHaveCount(2);
 });
+test("Story editor previews the whole story and saves from the preview", async ({page}) => {
+  await page.goto(mountedPath("/behavioral"));
+  await page.getByRole("button", {name: "Add a story", exact: true}).click();
+  const dialog = page.getByRole("dialog");
+  const situation = dialog.locator("#story-situation");
+  const task = dialog.locator("#story-task");
+  const [situationBox, taskBox] = [await situation.boundingBox(), await task.boundingBox()];
+  expect(taskBox!.y).toBeGreaterThan(situationBox!.y + situationBox!.height);
+  expect(Math.abs(taskBox!.width - situationBox!.width)).toBeLessThan(2);
+  await dialog.getByLabel("Story title").fill("Fixing the Friday outage");
+  await situation.fill("Billing failed **every Friday**.\n\n- 30% of invoices late\n  - two escalations");
+  await dialog.getByLabel("Result", {exact: true}).fill("Zero Friday incidents since.");
+  await dialog.getByRole("button", {name: "Dive Deep", exact: true}).click();
+  await dialog.getByRole("group", {name: "Story view"}).getByRole("button", {name: "Full preview"}).click();
+  const preview = dialog.getByRole("region", {name: "Story preview"});
+  await expect(preview.getByRole("heading", {name: "Fixing the Friday outage"})).toBeVisible();
+  await expect(preview.getByText("Dive Deep", {exact: true})).toBeVisible();
+  await expect(preview.getByRole("region", {name: "Situation"}).locator("strong")).toHaveText("every Friday");
+  await expect(preview.getByRole("region", {name: "Situation"}).locator("ul ul li")).toHaveText("two escalations");
+  await expect(preview.getByRole("region", {name: "Task"})).toHaveCount(0);
+  await expect(preview.getByRole("region", {name: "Result"})).toContainText("Zero Friday incidents since.");
+  await expect(situation).toBeHidden();
+  await dialog.getByRole("group", {name: "Story view"}).getByRole("button", {name: "Edit"}).click();
+  await expect(situation).toHaveValue(/every Friday/);
+  await dialog.getByRole("group", {name: "Story view"}).getByRole("button", {name: "Full preview"}).click();
+  await dialog.getByRole("button", {name: "Save story"}).click();
+  await expect(page.getByRole("heading", {name: "Fixing the Friday outage"})).toBeVisible();
+});
+test("Saving an untitled story from the preview returns to the editor", async ({page}) => {
+  await page.goto(mountedPath("/behavioral"));
+  await page.getByRole("button", {name: "Add a story", exact: true}).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Situation", {exact: true}).fill("Something happened.");
+  await dialog.getByRole("group", {name: "Story view"}).getByRole("button", {name: "Full preview"}).click();
+  await dialog.getByRole("button", {name: "Save story"}).click();
+  await expect(dialog.getByLabel("Story title")).toBeFocused();
+  await expect(dialog.getByRole("alert")).toHaveText("Give your story a title before saving.");
+});
 test("Behavioral AI practice saves ordered transcripts and feedback", async ({page}) => {
   await page.goto(mountedPath("/interviews?type=behavioral&question=earn-trust&timed=false"));
   await expect(page.getByLabel("Leadership Principle", {exact: true})).toHaveValue("earn-trust");
