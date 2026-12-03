@@ -135,6 +135,26 @@ test("Saving an untitled story from the preview returns to the editor", async ({
   await expect(dialog.getByLabel("Story title")).toBeFocused();
   await expect(dialog.getByRole("alert")).toHaveText("Give your story a title before saving.");
 });
+test("Story editor auto-saves after typing and keeps edits on close", async ({page}) => {
+  await page.goto(mountedPath("/behavioral"));
+  await page.getByRole("button", {name: "Add a story", exact: true}).click();
+  const dialog = page.getByRole("dialog");
+  const status = dialog.getByRole("status");
+  await dialog.locator("#story-situation").fill("Our deploys took an hour.");
+  await expect(status).toHaveText("Add a title to start auto-saving.");
+  await dialog.getByLabel("Story title").fill("Speeding up deploys");
+  await expect(status).toHaveText("All changes saved");
+  await expect(page.getByRole("heading", {name: "Speeding up deploys"})).toBeVisible();
+  // An edit still waiting for the pause is kept when the editor closes.
+  await dialog.locator("#story-result").fill("Deploys now take ten minutes.");
+  await dialog.getByRole("button", {name: "Close", exact: true}).click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", {name: "Edit Speeding up deploys"}).click();
+  await expect(page.getByRole("dialog").locator("#story-situation")).toHaveValue("Our deploys took an hour.");
+  await expect(page.getByRole("dialog").locator("#story-result")).toHaveValue("Deploys now take ten minutes.");
+  await expect(page.getByRole("dialog").getByRole("status")).toHaveText("Changes save automatically as you type.");
+});
 test("Behavioral AI practice saves ordered transcripts and feedback", async ({page}) => {
   await page.goto(mountedPath("/interviews?type=behavioral&question=earn-trust&timed=false"));
   await expect(page.getByLabel("Leadership Principle", {exact: true})).toHaveValue("earn-trust");
