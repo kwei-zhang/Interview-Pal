@@ -13,4 +13,4 @@ export function remarkSoftBreaks() {
 }
 
 export const inlineMarkdownElements = ["p", "strong", "em", "code", "br"];
-export const storyMarkdownElements = [...inlineMarkdownElements, "ul", "ol", "li"];
+export const storyMarkdownElements = [...inlineMarkdownElements, "ul", "ol", "li", "a"];

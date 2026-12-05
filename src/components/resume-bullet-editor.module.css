@@ -32,3 +32,8 @@
 .formatted li p+p {margin-top:4px}
 .formatted>:first-child {margin-top:0}
 .formatted>:last-child {margin-bottom:0}
+.commentPanel {padding:10px 12px;border:1px solid var(--border);border-bottom:0;background:color-mix(in srgb,var(--amber) 7%,var(--surface))}
+.commentQuote {margin:0 0 7px;font-size:11px;color:var(--text);overflow-wrap:anywhere}
+.commentQuote span {color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-right:3px}
+.commentPanel textarea {font-size:12px;min-height:0}
+.commentActions {display:flex;justify-content:flex-end;gap:8px;margin-top:8px}

@@ -163,6 +163,58 @@ test("Story editor auto-saves after typing and keeps edits on close", async ({pa
   await expect(page.getByRole("dialog").locator("#story-result")).toHaveValue("Deploys now take ten minutes.");
   await expect(page.getByRole("dialog").getByRole("status")).toHaveText("Changes save automatically as you type.");
 });
+test("Story comments attach to selected words and show on hover in previews", async ({page}) => {
+  await page.goto(mountedPath("/behavioral"));
+  await page.getByRole("button", {name: "Add a story", exact: true}).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Story title").fill("Faster deploys");
+  const situation = dialog.locator("#story-situation");
+  await situation.fill("Deploys took **an hour** every time.");
+  const toolbar = dialog.getByRole("group", {name: "Formatting for Situation"});
+  await toolbar.getByRole("button", {name: "Comment"}).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Select the words you want to comment on.");
+  await situation.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(8, 24));
+  await toolbar.getByRole("button", {name: "Comment"}).click();
+  const panel = dialog.getByRole("group", {name: "Add comment"});
+  await expect(panel).toContainText("“took **an hour**”");
+  await panel.getByLabel("Comment").fill("Mention the p95 was 62 minutes");
+  await panel.getByLabel("Comment").press("Enter");
+  await expect(situation).toHaveValue('Deploys [took **an hour**](#note "Mention the p95 was 62 minutes") every time.');
+  await expect(situation).toBeFocused();
+  // Hovering the highlighted words in the field preview shows the comment.
+  const fieldPreview = dialog.getByRole("region", {name: "Preview of Situation"});
+  const mark = fieldPreview.locator("mark");
+  await expect(mark).toHaveText("took an hour");
+  await expect(mark.locator("strong")).toHaveText("an hour");
+  await mark.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Mention the p95 was 62 minutes");
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  // Editing from the caret updates the same comment; Escape closes the panel, not the dialog.
+  await situation.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(12, 12));
+  await toolbar.getByRole("button", {name: "Comment"}).click();
+  const editPanel = dialog.getByRole("group", {name: "Edit comment"});
+  await expect(editPanel.getByLabel("Comment")).toHaveValue("Mention the p95 was 62 minutes");
+  await editPanel.getByLabel("Comment").press("Escape");
+  await expect(editPanel).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await toolbar.getByRole("button", {name: "Comment"}).click();
+  await editPanel.getByLabel("Comment").fill("Say \"62-minute p95\"");
+  await editPanel.getByRole("button", {name: "Save comment"}).click();
+  await dialog.getByRole("group", {name: "Story view"}).getByRole("button", {name: "Full preview"}).click();
+  const fullMark = dialog.getByRole("region", {name: "Story preview"}).locator("mark");
+  await fullMark.focus();
+  await expect(page.getByRole("tooltip")).toHaveText('Say "62-minute p95"');
+  await fullMark.press("Escape");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("group", {name: "Story view"}).getByRole("button", {name: "Edit"}).click();
+  // Removing the comment leaves the original words.
+  await situation.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(12, 12));
+  await toolbar.getByRole("button", {name: "Comment"}).click();
+  await editPanel.getByRole("button", {name: "Remove comment"}).click();
+  await expect(situation).toHaveValue("Deploys took **an hour** every time.");
+});
 test("Behavioral AI practice saves ordered transcripts and feedback", async ({page}) => {
   await page.goto(mountedPath("/interviews?type=behavioral&question=earn-trust&timed=false"));
   await expect(page.getByLabel("Leadership Principle", {exact: true})).toHaveValue("earn-trust");

@@ -24,7 +24,7 @@ const fields = [
 ] as const;
 
 function StorySectionEditor({id, title, placeholder, value, onChange}: {id: string; title: string; placeholder: string; value: string; onChange: (value: string) => void}) {
-  return <FormattedTextEditor id={id} value={value} placeholder={placeholder} maxLength={20000} rows={4} autoGrow
+  return <FormattedTextEditor id={id} value={value} placeholder={placeholder} maxLength={20000} rows={4} autoGrow comments
     toolbarLabel={`Formatting for ${title}`} previewLabel={`Preview of ${title}`}
     emptyPreview={`Your formatted ${title.toLowerCase()} will appear here.`} render={text => <FormattedStoryText text={text}/>}
     onChange={onChange}/>;
@@ -82,7 +82,8 @@ function StoryEditor({story, onClose, onSave, onAutoSave}: {story: Story; onClos
     const before = document.activeElement as HTMLElement;
     modal.current?.querySelector<HTMLInputElement>("input")?.focus();
     const handle = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close.current();
+      // A comment panel or tooltip inside the dialog handles its own Escape first.
+      if (event.key === "Escape" && !event.defaultPrevented) close.current();
       if (event.key === "Tab") {
         const elements = [...(modal.current?.querySelectorAll<HTMLElement>("button:not(:disabled), input, textarea, select, a[href]") ?? [])].filter(element => element.getClientRects().length);
         if (!elements.length) return;
