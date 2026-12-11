@@ -43,6 +43,14 @@ export const competencies = [
 ] as const;
 export const isCompetency = (value: unknown): value is Competency => (competencies as readonly unknown[]).includes(value);
 export type Competency = typeof competencies[number];
+// Shorter display names for the longest principles. Stories and the catalog keep the official name.
+const principleShortLabels: Partial<Record<Competency, string>> = {
+  "Hire and Develop the Best": "Hire & Develop",
+  "Insist on the Highest Standards": "Highest Standards",
+  "Strive to be Earth's Best Employer": "Best Employer",
+  "Success and Scale Bring Broad Responsibility": "Broad Responsibility",
+};
+export const principleLabel = (competency: string) => principleShortLabels[competency as Competency] ?? competency;
 /** A Leadership Principle to practice. Sample questions are shared only with the AI interviewer. */
 export interface BehavioralQuestion {id: string; question: string; competency: Competency; description: string; sampleQuestions: string[]}
 export interface Story {
