@@ -21,8 +21,8 @@ export const resumeBulletSchema = z.object({
 }).strict();
 export const storySchema = z.object({
   id: uuid, title: z.string().min(1).max(200), situation: notes, task: notes, action: notes,
-  result: notes, reflection: notes, tags: z.array(z.enum(competencies)).max(8),
-  questionIds: z.array(z.string().refine(isKnownBehavioralQuestion)).max(20), updatedAt: timestamp,
+  result: notes, reflection: notes, tags: z.array(z.enum(competencies)).max(competencies.length),
+  questionIds: z.array(z.string().refine(isKnownBehavioralQuestion)).max(60), updatedAt: timestamp,
 }).strict();
 const transcriptSchema = z.object({id: uuid, role: z.enum(["interviewer", "candidate"]), text: z.string().min(1).max(10000), timestamp}).strict();
 export const feedbackSchema = z.object({

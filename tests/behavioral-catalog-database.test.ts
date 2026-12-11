@@ -23,7 +23,7 @@ test("Leadership Principle migrations add the principles and keep earlier storie
     await db.query("select public.save_story($1,$2,ARRAY['team-collaboration']::text[],$3)", [storyId, {id: storyId, title: "Old story", situation: "", task: "", action: "", result: "", reflection: "", tags: ["Teamwork"], updatedAt: "2026-10-10T12:00:00Z"}, "2026-10-10T12:00:00Z"]);
     await db.exec("reset role");
 
-    for (const name of ["010_leadership_principle_questions", "011_leadership_principle_entries"]) {
+    for (const name of ["010_leadership_principle_questions", "011_leadership_principle_entries", "012_all_leadership_principles"]) {
       const migration = readFileSync(`neon/migrations/${name}.sql`, "utf8");
       await db.exec(migration);
       await db.exec(migration);

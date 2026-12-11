@@ -35,8 +35,12 @@ export interface ProblemProgress {
   updatedAt: string;
 }
 export interface CodeDraft {problemId: string; language: Language; code: string; updatedAt: string}
-// The eight Amazon Leadership Principles most often asked in behavioral rounds.
-export const competencies = ["Customer Obsession", "Ownership", "Invent and Simplify", "Learn and Be Curious", "Earn Trust", "Dive Deep", "Have Backbone", "Deliver Results"] as const;
+// The sixteen Amazon Leadership Principles, in Amazon's order.
+export const competencies = [
+  "Customer Obsession", "Ownership", "Invent and Simplify", "Are Right, A Lot", "Learn and Be Curious", "Hire and Develop the Best",
+  "Insist on the Highest Standards", "Think Big", "Bias for Action", "Frugality", "Earn Trust", "Dive Deep", "Have Backbone",
+  "Deliver Results", "Strive to be Earth's Best Employer", "Success and Scale Bring Broad Responsibility",
+] as const;
 export const isCompetency = (value: unknown): value is Competency => (competencies as readonly unknown[]).includes(value);
 export type Competency = typeof competencies[number];
 /** A Leadership Principle to practice. Sample questions are shared only with the AI interviewer. */

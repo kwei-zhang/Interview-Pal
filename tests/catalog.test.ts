@@ -5,7 +5,7 @@ import { interviewQuestion } from "../src/lib/problems/interview-questions";
 import { sessionSchema } from "../src/lib/validation";
 import { interviewerInstructions } from "../src/lib/server/openai-interviewer";
 import { definitions } from "../src/lib/problems/definitions";
-import { archivedBehavioralQuestions, behavioralOpeningQuestion, behavioralQuestions, isKnownBehavioralQuestion, questionById } from "../src/lib/data/behavioral";
+import { archivedBehavioralQuestions, behavioralOpeningQuestion, behavioralQuestions, isKnownBehavioralQuestion, OPENING_POOL, questionById } from "../src/lib/data/behavioral";
 import { competencies } from "../src/lib/types";
 import { interviewModules } from "../src/lib/interview/modules";
 test("Verified LeetCode Top Interview 150 has the official order, topics, and difficulty distribution", () => {
@@ -32,11 +32,12 @@ test("The original briefs keep public examples without fixed tests", () => {
 });
 test("Behavioral questions and module capabilities are independent of coding", () => {
   assert.deepEqual(behavioralQuestions.map(q => q.competency), [...competencies]);
-  assert.equal(new Set([...behavioralQuestions, ...archivedBehavioralQuestions].map(q => q.id)).size, 44);
-  for (const q of behavioralQuestions) assert.ok(q.sampleQuestions.length >= 3 && q.description, q.id);
+  assert.equal(new Set([...behavioralQuestions, ...archivedBehavioralQuestions].map(q => q.id)).size, 52);
+  for (const q of behavioralQuestions) assert.ok(q.sampleQuestions.length >= OPENING_POOL && q.description, q.id);
+  for (const q of behavioralQuestions) assert.equal(new Set(q.sampleQuestions).size, q.sampleQuestions.length, q.id);
   assert.ok(interviewModules.coding.capabilities.includes("code"));
   assert.ok(!interviewModules.behavioral.capabilities.includes("code"));
-  assert.equal(interviewModules.behavioral.questions.length, 8);
+  assert.equal(interviewModules.behavioral.questions.length, 16);
 });
 test("Retired behavioral questions still resolve for earlier sessions and story links", () => {
   assert.equal(archivedBehavioralQuestions.length, 36);
@@ -50,10 +51,12 @@ test("A Leadership Principle session opens with one stable sample question", () 
   const earnTrust = behavioralQuestions.find(q => q.id === "earn-trust")!;
   const sessionIds = Array.from({length: 40}, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
   const openings = sessionIds.map(id => behavioralOpeningQuestion("earn-trust", id));
-  for (const opening of openings) assert.ok(earnTrust.sampleQuestions.includes(opening!));
+  for (const opening of openings) assert.ok(earnTrust.sampleQuestions.slice(0, OPENING_POOL).includes(opening!), "opens from the stable pool");
   assert.ok(new Set(openings).size > 1, "different sessions get different openings");
   assert.equal(behavioralOpeningQuestion("earn-trust", sessionIds[3]), openings[3]);
   assert.equal(behavioralOpeningQuestion("team-collaboration", sessionIds[0]), "Tell me about a project where collaboration made the difference.");
+  // Sessions started before the question bank was added keep the opening they were asked.
+  assert.equal(behavioralOpeningQuestion("earn-trust", sessionIds[0]), "Tell me about a time you made a commitment you later realized you could not keep.");
 });
 
 
